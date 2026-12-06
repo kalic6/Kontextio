@@ -1,0 +1,6 @@
+{
+  "name": "Kontextuátor — Ověřování informací v souvislostech",
+  "description": "Webová aplikace pro ověřování a zasazování informací do širšího kontextu, dohledávání zájmů autorů a podporu zodpovědného sdílení. Navazuje na osobní portfolio Kateřiny Kalivodové (@neztrat_se_v_info).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
