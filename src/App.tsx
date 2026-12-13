@@ -55,6 +55,25 @@ export default function App() {
     };
   }, []);
 
+  async function parseApiJson<T>(response: Response, fallbackError: string): Promise<T> {
+    const rawText = await response.text();
+    try {
+      return JSON.parse(rawText) as T;
+    } catch {
+      if (response.status === 404 || rawText.includes("The page c")) {
+        throw new Error(
+          "Serverová část aplikace momentálně neodpověděla (chyba spojení nebo vypršení požadavku). Obnovte prosím stránku (F5) a zkuste analýzu spustit znovu."
+        );
+      }
+      if (response.status === 502 || response.status === 504) {
+        throw new Error(
+          "Požadavek na server vypršel nebo je server dočasně nedostupný. Zkuste prosím analýzu spustit znovu."
+        );
+      }
+      throw new Error(`${fallbackError} (HTTP ${response.status})`);
+    }
+  }
+
   const handleAnalyze = async (normalizedInput: AnalysisInput) => {
     setFormInput({
       ...normalizedInput,
@@ -75,7 +94,10 @@ export default function App() {
         body: JSON.stringify(normalizedInput),
       });
 
-      const data = (await response.json()) as AnalysisResponse & { error?: string };
+      const data = await parseApiJson<AnalysisResponse & { error?: string }>(
+        response,
+        "Analýzu se nepodařilo dokončit."
+      );
       if (data?.usage && typeof data.usage.remainingAnalyses === "number") {
         setUsage(data.usage);
       }
@@ -126,11 +148,11 @@ export default function App() {
         }),
       });
 
-      const data = (await response.json()) as {
+      const data = await parseApiJson<{
         reply?: string;
         groundingSources?: ChatMessage["groundingSources"];
         error?: string;
-      };
+      }>(response, "Odpověď se nepodařilo načíst.");
 
       if (!response.ok || !data.reply) {
         throw new Error(data?.error || "Odpověď se nepodařilo načíst.");
